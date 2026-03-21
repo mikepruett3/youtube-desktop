@@ -33,10 +33,6 @@ createWindow = () => {
 
     win.loadURL(`https://www.youtube.com/feed/subscriptions`);
 
-    ElectronBlocker.fromPrebuiltAdsAndTracking(fetch).then((blocker) => {
-        blocker.enableBlockingInSession(session.defaultSession);
-    });
-
     // Create a Cookie, so that Theater Mode is allways enabled.
     // https://www.electronjs.org/docs/latest/api/cookies
     // http://blog.ercanopak.com/how-to-make-theater-mode-the-default-for-youtube/
@@ -115,14 +111,18 @@ createWindow = () => {
     tray.setContextMenu(contextMenu)
 };
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
     createWindow()
-
+    
     app.on('activate', () => {
         if (BrowserWindow.getAllWindows().length === 0) {
             createWindow()
         }
     })
+
+    let blocker;
+    blocker = await ElectronBlocker.fromPrebuiltAdsAndTracking(fetch);
+    blocker.enableBlockingInSession(session.defaultSession);
 })
 
 app.on('window-all-closed', () => {
