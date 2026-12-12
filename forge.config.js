@@ -2,7 +2,15 @@ module.exports = {
   packagerConfig: {
     asar: true,
     executableName: 'youtube-desktop',
-    icon: __dirname + '/images/YouTube'
+    icon: __dirname + '/images/YouTube',
+    // electron-packager otherwise tries to download the zip from the
+    // official electron/electron releases, where this +wvcus tag doesn't
+    // exist -- it only exists on castlabs' own releases.
+    download: {
+      mirrorOptions: {
+        mirror: 'https://github.com/castlabs/electron-releases/releases/download/',
+      },
+    },
   },
   rebuildConfig: {},
   makers: [

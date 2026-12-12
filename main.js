@@ -4,7 +4,7 @@
 if (require('electron-squirrel-startup')) return;
 
 const path = require('path');
-const { app, shell, session, BrowserWindow, Menu, Tray, nativeImage, dialog } = require('electron')
+const { app, shell, session, BrowserWindow, Menu, Tray, nativeImage, dialog, components } = require('electron')
 const { getHA, setHA } = require('./settings.js');
 
 const YOUTUBE_URL = 'https://www.youtube.com/feed/subscriptions';
@@ -126,7 +126,11 @@ createWindow = () => {
     tray.setContextMenu(contextMenu)
 };
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+    // Widevine CDM is a component installed by castlabs' Electron fork;
+    // without waiting for it, the first window can load before the CDM is
+    // ready, which is exactly when DRM'd video fails silently.
+    await components.whenReady();
     createWindow()
 
     app.on('activate', () => {
