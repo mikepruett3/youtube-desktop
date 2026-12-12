@@ -27,6 +27,7 @@ let isQuitting = false;
 // Tracked so the 'second-instance' handler below can bring the existing
 // window back, including out of a minimize-to-tray hide (#6).
 let mainWindow = null;
+let widevineReady = false;
 
 app.on('second-instance', () => {
     if (!mainWindow) return;
@@ -81,19 +82,25 @@ createWindow = () => {
 
     mainWindow = win;
 
-    // Without this, a failed load (e.g. no network) leaves a genuinely blank
-    // window -- there's nothing local to fall back on otherwise, since the
-    // app has no UI of its own besides the loaded page.
-    win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
-        if (!isMainFrame) return;
-        win.loadFile(path.join(__dirname, 'pages', 'offline.html')).catch((error) => {
-            console.error('Failed to load the offline page:', error);
+    if (widevineReady) {
+        // Without this, a failed load (e.g. no network) leaves a genuinely blank
+        // window -- there's nothing local to fall back on otherwise, since the
+        // app has no UI of its own besides the loaded page.
+        win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+            if (!isMainFrame) return;
+            win.loadFile(path.join(__dirname, 'pages', 'offline.html')).catch((error) => {
+                console.error('Failed to load the offline page:', error);
+            });
         });
-    });
 
-    win.loadURL(YOUTUBE_URL).catch((error) => {
-        console.error('Failed to load YouTube; showing the offline page:', error);
-    });
+        win.loadURL(YOUTUBE_URL).catch((error) => {
+            console.error('Failed to load YouTube; showing the offline page:', error);
+        });
+    } else {
+        win.loadFile(path.join(__dirname, 'pages', 'widevine-unavailable.html')).catch((error) => {
+            console.error('Failed to load the Widevine error page:', error);
+        });
+    }
 
     // Minimize to tray instead of quitting on close (#6), unless the user
     // has turned that off from the tray menu.
@@ -227,8 +234,9 @@ app.whenReady().then(async () => {
     // ready, which is exactly when DRM'd video fails silently.
     try {
         await components.whenReady();
+        widevineReady = true;
     } catch (error) {
-        console.error('Widevine components unavailable; starting without DRM:', error);
+        console.error('Widevine components unavailable; video playback cannot start:', error);
     }
     createWindow()
 
