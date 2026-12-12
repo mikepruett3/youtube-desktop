@@ -81,14 +81,18 @@ createWindow = () => {
 
     mainWindow = win;
 
-    win.loadURL(YOUTUBE_URL);
-
     // Without this, a failed load (e.g. no network) leaves a genuinely blank
     // window -- there's nothing local to fall back on otherwise, since the
     // app has no UI of its own besides the loaded page.
     win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
         if (!isMainFrame) return;
-        win.loadFile(path.join(__dirname, 'pages', 'offline.html'));
+        win.loadFile(path.join(__dirname, 'pages', 'offline.html')).catch((error) => {
+            console.error('Failed to load the offline page:', error);
+        });
+    });
+
+    win.loadURL(YOUTUBE_URL).catch((error) => {
+        console.error('Failed to load YouTube; showing the offline page:', error);
     });
 
     // Minimize to tray instead of quitting on close (#6), unless the user
@@ -221,7 +225,11 @@ app.whenReady().then(async () => {
     // Widevine CDM is a component installed by castlabs' Electron fork;
     // without waiting for it, the first window can load before the CDM is
     // ready, which is exactly when DRM'd video fails silently.
-    await components.whenReady();
+    try {
+        await components.whenReady();
+    } catch (error) {
+        console.error('Widevine components unavailable; starting without DRM:', error);
+    }
     createWindow()
 
     app.on('activate', () => {
