@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=YouTube Desktop
+Comment=A simple YouTube Desktop application
+Exec=youtube-desktop %U
+Icon=youtube-desktop
+Terminal=false
+Categories=AudioVideo;Video;

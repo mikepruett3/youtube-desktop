@@ -45,9 +45,11 @@ module.exports = {
       platforms: ['linux'],
       config: {
         options: {
+          name: 'youtube-desktop',
           bin: 'youtube-desktop',
-          icon: './images/YouTube.svg',
-          categories: ['AudioVideo', 'Video', 'Network'],
+          icon: './images/YouTube.png',
+          desktopFile: __dirname + '/youtube-desktop.desktop',
+          categories: ['AudioVideo', 'Video'],
         },
       },
     },
