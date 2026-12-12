@@ -35,9 +35,6 @@ app.on('second-instance', () => {
     mainWindow.focus();
 });
 
-const { ElectronBlocker } = require('@ghostery/adblocker-electron');
-const fetch = require('cross-fetch'); // required 'fetch'
-
 // Disable Hardware Acceleration
 // https://www.electronjs.org/docs/latest/tutorial/offscreen-rendering
 if (!getHA()) {
@@ -86,10 +83,6 @@ createWindow = () => {
         } else if (command === 'browser-forward' && win.webContents.canGoForward()) {
             win.webContents.goForward();
         }
-    });
-
-    ElectronBlocker.fromPrebuiltAdsAndTracking(fetch).then((blocker) => {
-        blocker.enableBlockingInSession(session.defaultSession);
     });
 
     // Create a Cookie, so that Theater Mode is allways enabled.

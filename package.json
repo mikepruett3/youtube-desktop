@@ -37,12 +37,10 @@
     "@electron-forge/maker-zip": "^7",
     "@electron-forge/plugin-auto-unpack-natives": "^7",
     "@electron-forge/publisher-github": "^7",
-    "electron": "https://github.com/castlabs/electron-releases#v45.5.0+wvcus",
-    "@reforged/maker-appimage": "^6.0.0"
+    "@reforged/maker-appimage": "^6.0.0",
+    "electron": "https://github.com/castlabs/electron-releases#v45.5.0+wvcus"
   },
   "dependencies": {
-    "@ghostery/adblocker-electron": "^2.3.1",
-    "cross-fetch": "^4.1.0",
     "electron-prompt": "^1.7.0",
     "electron-squirrel-startup": "^1.0.1",
     "electron-store": "^8.1.0"
