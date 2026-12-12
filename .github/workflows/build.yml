@@ -3,7 +3,13 @@ on: [push, pull_request]
 
 jobs:
   build_on_linux:
-    runs-on: ubuntu-latest
+    # Pinned rather than ubuntu-latest: that now resolves to 26.04, which
+    # ships RPM 6. RPM 6 runs the spec's %install from a per-package
+    # BUILD/<name>-<ver>-build subdirectory instead of the top-level BUILD
+    # dir, which breaks electron-installer-redhat's hardcoded relative
+    # `cp -r usr/* %{buildroot}/usr/` in its spec template ("cp: cannot
+    # stat 'usr/*'") - nothing to do with this app's own code.
+    runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
