@@ -5,7 +5,7 @@ if (require('electron-squirrel-startup')) return;
 
 const path = require('path');
 const { app, shell, session, BrowserWindow, Menu, Tray, nativeImage, dialog, components } = require('electron')
-const { getHA, setHA } = require('./settings.js');
+const { getHA, setHA, getMinimizeToTray, setMinimizeToTray } = require('./settings.js');
 
 // Without this, launching the exe again starts a second process that fights
 // the first over the same cache/GPU-cache files on disk (not just a second
@@ -69,9 +69,10 @@ createWindow = () => {
         win.loadFile(path.join(__dirname, 'pages', 'offline.html'));
     });
 
-    // Minimize to tray instead of quitting on close (#6).
+    // Minimize to tray instead of quitting on close (#6), unless the user
+    // has turned that off from the tray menu.
     win.on('close', (event) => {
-        if (isQuitting) return;
+        if (isQuitting || !getMinimizeToTray()) return;
         event.preventDefault();
         win.hide();
     });
@@ -156,10 +157,23 @@ createWindow = () => {
             click: () => {
                 // Chromium's own native PiP: a real, independent,
                 // always-on-top OS window with its own built-in controls.
+                // requestPictureInPicture() requires a user gesture; a plain
+                // executeJavaScript() call doesn't count as one (it's not
+                // triggered by a click inside the page itself), so it was
+                // silently rejected without the userGesture flag below.
                 // No-op (via .catch) if nothing is currently playing.
                 win.webContents.executeJavaScript(
-                    "document.querySelector('video')?.requestPictureInPicture()"
+                    "document.querySelector('video')?.requestPictureInPicture()",
+                    true
                 ).catch(() => {});
+            }
+        },
+        {
+            label: 'Minimize to Tray on Close',
+            type: 'checkbox',
+            checked: getMinimizeToTray(),
+            click({ checked }) {
+                setMinimizeToTray(checked)
             }
         },
         {
