@@ -7,11 +7,33 @@ const path = require('path');
 const { app, shell, session, BrowserWindow, Menu, Tray, nativeImage, dialog, components } = require('electron')
 const { getHA, setHA } = require('./settings.js');
 
+// Without this, launching the exe again starts a second process that fights
+// the first over the same cache/GPU-cache files on disk (not just a second
+// window) -- that's what caused black-screen playback after testing left a
+// window hidden in the tray and a second launch collided with it. Bail out
+// of the second process entirely; the first instance gets focused instead
+// (see the 'second-instance' handler below).
+if (!app.requestSingleInstanceLock()) {
+    app.quit();
+    return;
+}
+
 const YOUTUBE_URL = 'https://www.youtube.com/feed/subscriptions';
 
 // Set just before any real quit (see app.on('before-quit') below) so the
 // window's own 'close' handler knows to hide instead of actually closing.
 let isQuitting = false;
+
+// Tracked so the 'second-instance' handler below can bring the existing
+// window back, including out of a minimize-to-tray hide (#6).
+let mainWindow = null;
+
+app.on('second-instance', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    if (!mainWindow.isVisible()) mainWindow.show();
+    mainWindow.focus();
+});
 
 const { ElectronBlocker } = require('@ghostery/adblocker-electron');
 const fetch = require('cross-fetch'); // required 'fetch'
@@ -37,6 +59,8 @@ createWindow = () => {
             nativeWindowOpen: true
         }
     });
+
+    mainWindow = win;
 
     win.loadURL(YOUTUBE_URL);
 
