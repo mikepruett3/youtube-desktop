@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>YouTube Desktop</title>
+<style>
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: #0f0f0f;
+    color: #f1f1f1;
+    font-family: Roboto, Arial, sans-serif;
+  }
+  .wrap {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 12px;
+  }
+  h1 {
+    font-size: 20px;
+    font-weight: 500;
+    margin: 0;
+  }
+  p {
+    font-size: 14px;
+    color: #aaaaaa;
+    margin: 0;
+  }
+  button {
+    margin-top: 8px;
+    padding: 8px 20px;
+    border-radius: 18px;
+    border: 1px solid #3f3f3f;
+    background: transparent;
+    color: #f1f1f1;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  button:hover {
+    background: #272727;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>No internet connection</h1>
+    <p>YouTube Desktop couldn't reach YouTube. Retrying automatically...</p>
+    <button onclick="retry()">Retry now</button>
+  </div>
+<script>
+  const YOUTUBE_URL = "https://www.youtube.com/feed/subscriptions";
+  function retry() {
+    window.location.href = YOUTUBE_URL;
+  }
+  setTimeout(retry, 5000);
+</script>
+</body>
+</html>

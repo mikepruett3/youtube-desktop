@@ -3,8 +3,11 @@
 // https://www.electronforge.io/config/makers/squirrel.windows
 if (require('electron-squirrel-startup')) return;
 
+const path = require('path');
 const { app, shell, session, BrowserWindow, Menu, Tray, nativeImage, dialog } = require('electron')
 const { getHA, setHA } = require('./settings.js');
+
+const YOUTUBE_URL = 'https://www.youtube.com/feed/subscriptions';
 
 const { ElectronBlocker } = require('@ghostery/adblocker-electron');
 const fetch = require('cross-fetch'); // required 'fetch'
@@ -31,7 +34,15 @@ createWindow = () => {
         }
     });
 
-    win.loadURL(`https://www.youtube.com/feed/subscriptions`);
+    win.loadURL(YOUTUBE_URL);
+
+    // Without this, a failed load (e.g. no network) leaves a genuinely blank
+    // window -- there's nothing local to fall back on otherwise, since the
+    // app has no UI of its own besides the loaded page.
+    win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
+        if (!isMainFrame) return;
+        win.loadFile(path.join(__dirname, 'pages', 'offline.html'));
+    });
 
     ElectronBlocker.fromPrebuiltAdsAndTracking(fetch).then((blocker) => {
         blocker.enableBlockingInSession(session.defaultSession);

@@ -33,8 +33,15 @@ module.exports = {
       },
     },
     {
-      name: 'electron-forge-maker-appimage',
+      name: '@reforged/maker-appimage',
       platforms: ['linux'],
+      config: {
+        options: {
+          bin: 'youtube-desktop',
+          icon: './images/YouTube.svg',
+          categories: ['AudioVideo', 'Video', 'Network'],
+        },
+      },
     },
   ],
   publishers: [

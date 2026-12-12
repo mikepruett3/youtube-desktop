@@ -38,7 +38,7 @@
     "@electron-forge/plugin-auto-unpack-natives": "^7",
     "@electron-forge/publisher-github": "^7",
     "electron": "^33.0.2",
-    "electron-forge-maker-appimage": "github:Marcus10110/electron-forge-maker-appimage"
+    "@reforged/maker-appimage": "^6.0.0"
   },
   "dependencies": {
     "@ghostery/adblocker-electron": "^2.3.1",
