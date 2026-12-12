@@ -9,6 +9,10 @@ const { getHA, setHA } = require('./settings.js');
 
 const YOUTUBE_URL = 'https://www.youtube.com/feed/subscriptions';
 
+// Set just before any real quit (see app.on('before-quit') below) so the
+// window's own 'close' handler knows to hide instead of actually closing.
+let isQuitting = false;
+
 const { ElectronBlocker } = require('@ghostery/adblocker-electron');
 const fetch = require('cross-fetch'); // required 'fetch'
 
@@ -42,6 +46,22 @@ createWindow = () => {
     win.webContents.on('did-fail-load', (event, errorCode, errorDescription, validatedURL, isMainFrame) => {
         if (!isMainFrame) return;
         win.loadFile(path.join(__dirname, 'pages', 'offline.html'));
+    });
+
+    // Minimize to tray instead of quitting on close (#6).
+    win.on('close', (event) => {
+        if (isQuitting) return;
+        event.preventDefault();
+        win.hide();
+    });
+
+    // Mouse back/forward buttons (#9).
+    win.on('app-command', (event, command) => {
+        if (command === 'browser-backward' && win.webContents.canGoBack()) {
+            win.webContents.goBack();
+        } else if (command === 'browser-forward' && win.webContents.canGoForward()) {
+            win.webContents.goForward();
+        }
     });
 
     ElectronBlocker.fromPrebuiltAdsAndTracking(fetch).then((blocker) => {
@@ -103,6 +123,29 @@ createWindow = () => {
             click: () => win.reload()
         },
         {
+            label: 'Back',
+            click: () => {
+                if (win.webContents.canGoBack()) win.webContents.goBack();
+            }
+        },
+        {
+            label: 'Forward',
+            click: () => {
+                if (win.webContents.canGoForward()) win.webContents.goForward();
+            }
+        },
+        {
+            label: 'Picture-in-Picture',
+            click: () => {
+                // Chromium's own native PiP: a real, independent,
+                // always-on-top OS window with its own built-in controls.
+                // No-op (via .catch) if nothing is currently playing.
+                win.webContents.executeJavaScript(
+                    "document.querySelector('video')?.requestPictureInPicture()"
+                ).catch(() => {});
+            }
+        },
+        {
             label: 'Quit',
             type: 'normal',
             role: 'quit'
@@ -124,6 +167,15 @@ createWindow = () => {
     tray.setToolTip('YouTube Desktop')
     tray.setTitle('YouTube Desktop')
     tray.setContextMenu(contextMenu)
+
+    // Single click toggles the window back after a minimize-to-tray (#6).
+    tray.on('click', () => {
+        if (win.isVisible()) {
+            win.hide();
+        } else {
+            win.show();
+        }
+    });
 };
 
 app.whenReady().then(async () => {
@@ -144,4 +196,8 @@ app.on('window-all-closed', () => {
     if (process.platform !== 'darwin') {
         app.quit()
     }
+})
+
+app.on('before-quit', () => {
+    isQuitting = true;
 })
