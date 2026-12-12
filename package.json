@@ -43,5 +43,8 @@
   "dependencies": {
     "electron-squirrel-startup": "^1.0.1",
     "electron-store": "^8.1.0"
+  },
+  "overrides": {
+    "ajv": "^8.18.0"
   }
 }
