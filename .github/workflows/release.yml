@@ -6,7 +6,10 @@ on:
 
 jobs:
   publish_on_linux:
-    runs-on: ubuntu-latest
+    # Same fix as build.yml's build_on_linux: ubuntu-latest now resolves to
+    # 26.04 (RPM 6), which breaks electron-installer-redhat's spec template
+    # ("cp: cannot stat 'usr/*'"). Missed applying this here the first time.
+    runs-on: ubuntu-24.04
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
