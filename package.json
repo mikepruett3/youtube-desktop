@@ -41,7 +41,6 @@
     "electron": "https://github.com/castlabs/electron-releases#v45.5.0+wvcus"
   },
   "dependencies": {
-    "electron-prompt": "^1.7.0",
     "electron-squirrel-startup": "^1.0.1",
     "electron-store": "^8.1.0"
   }

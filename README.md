@@ -58,7 +58,6 @@ npm run make
 - [electron-forge](https://www.electronforge.io/) - including its Squirrel/zip/deb/rpm/dmg makers, the publisher-github plugin, and [@reforged/maker-appimage](https://github.com/SpacingBat3/ReForged) for Linux AppImage builds
 - [electron-store](https://github.com/sindresorhus/electron-store) - persists settings like Hardware Acceleration and Minimize to Tray
 - [electron-squirrel-startup](https://github.com/electron/forge/tree/main/packages/utils/squirrel-startup) - Windows installer housekeeping
-- [electron-prompt](https://github.com/p-sam/electron-prompt)
 
 ## Errata
 
