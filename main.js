@@ -4,7 +4,7 @@
 if (require('electron-squirrel-startup')) return;
 
 const path = require('path');
-const { app, shell, session, BrowserWindow, Menu, Tray, nativeImage, dialog, components } = require('electron')
+const { app, shell, session, BrowserWindow, Menu, Tray, nativeImage, dialog, components, globalShortcut } = require('electron')
 const { getHA, setHA, getMinimizeToTray, setMinimizeToTray } = require('./settings.js');
 
 // Without this, launching the exe again starts a second process that fights
@@ -34,6 +34,28 @@ app.on('second-instance', () => {
     if (!mainWindow.isVisible()) mainWindow.show();
     mainWindow.focus();
 });
+
+// Shared by the tray icon click, the tray menu, and the global hotkeys below.
+function toggleWindowVisibility (win) {
+    if (win.isVisible()) {
+        win.hide();
+    } else {
+        win.show();
+        win.focus();
+    }
+}
+
+function triggerPictureInPicture (win) {
+    // Chromium's own native PiP: a real, independent, always-on-top OS
+    // window with its own built-in controls. requestPictureInPicture()
+    // requires a user gesture; a plain executeJavaScript() call doesn't
+    // count as one on its own, so the userGesture flag below is required.
+    // No-op (via .catch) if nothing is currently playing.
+    win.webContents.executeJavaScript(
+        "document.querySelector('video')?.requestPictureInPicture()",
+        true
+    ).catch(() => {});
+}
 
 // Disable Hardware Acceleration
 // https://www.electronjs.org/docs/latest/tutorial/offscreen-rendering
@@ -153,20 +175,12 @@ createWindow = () => {
             }
         },
         {
-            label: 'Picture-in-Picture',
-            click: () => {
-                // Chromium's own native PiP: a real, independent,
-                // always-on-top OS window with its own built-in controls.
-                // requestPictureInPicture() requires a user gesture; a plain
-                // executeJavaScript() call doesn't count as one (it's not
-                // triggered by a click inside the page itself), so it was
-                // silently rejected without the userGesture flag below.
-                // No-op (via .catch) if nothing is currently playing.
-                win.webContents.executeJavaScript(
-                    "document.querySelector('video')?.requestPictureInPicture()",
-                    true
-                ).catch(() => {});
-            }
+            label: 'Picture-in-Picture (Ctrl+Alt+P)',
+            click: () => triggerPictureInPicture(win)
+        },
+        {
+            label: 'Show/Hide Window (Ctrl+Alt+Y)',
+            click: () => toggleWindowVisibility(win)
         },
         {
             label: 'Minimize to Tray on Close',
@@ -200,13 +214,7 @@ createWindow = () => {
     tray.setContextMenu(contextMenu)
 
     // Single click toggles the window back after a minimize-to-tray (#6).
-    tray.on('click', () => {
-        if (win.isVisible()) {
-            win.hide();
-        } else {
-            win.show();
-        }
-    });
+    tray.on('click', () => toggleWindowVisibility(win));
 };
 
 app.whenReady().then(async () => {
@@ -221,6 +229,16 @@ app.whenReady().then(async () => {
             createWindow()
         }
     })
+
+    // Global (OS-wide) so they still work when the window is hidden/
+    // unfocused -- a local accelerator wouldn't fire once there's no
+    // focused window left to receive it.
+    globalShortcut.register('CommandOrControl+Alt+Y', () => {
+        if (mainWindow) toggleWindowVisibility(mainWindow);
+    });
+    globalShortcut.register('CommandOrControl+Alt+P', () => {
+        if (mainWindow) triggerPictureInPicture(mainWindow);
+    });
 })
 
 app.on('window-all-closed', () => {
@@ -231,4 +249,8 @@ app.on('window-all-closed', () => {
 
 app.on('before-quit', () => {
     isQuitting = true;
+})
+
+app.on('will-quit', () => {
+    globalShortcut.unregisterAll();
 })
