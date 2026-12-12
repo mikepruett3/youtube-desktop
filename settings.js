@@ -13,12 +13,12 @@ function setHA (status) {
     return status
 }
 
-// Defaults to true (minimize to tray on close) -- the behavior added for
-// issue #6. Explicit default (rather than leaving it undefined like getHA)
-// since off here means "quit on close", the pre-#6 behavior, not a neutral
-// unset state.
+// Defaults to false (quit on close) -- the pre-#6 behavior. Explicit
+// default (rather than leaving it undefined like getHA) since users opt
+// into minimize-to-tray from the tray menu rather than it being the
+// out-of-the-box behavior.
 function getMinimizeToTray () {
-    return store.get("minimizeToTray", true)
+    return store.get("minimizeToTray", false)
 }
 
 function setMinimizeToTray (status) {
